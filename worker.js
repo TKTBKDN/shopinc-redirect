@@ -19,6 +19,8 @@
 const DOMAIN_GROUPS = {
   // Nhóm 1
   'https://newsustk.cafex.biz': ['newspaperusa24h.com'],
+  'https://quipstash.com': ['quipstashtf.com','quipstashvip.com'],
+  'https://granitegarrison.com': ['granitegarrisontf.com','granitegarrisonvip.com'],
   'https://alphawearlabs.com': ['hottrenduslnk.com','newtrendlnk.com','dailytrendlnk.com', 'mytrendlnk.com','wearlnk.com','stylelnk.com','toptrendlnk.com', 'toptrenduslnk.com','trendlnk24h.com','hottrendlnk.com','trendlnk.com','granitegarrison.com','quipstash.com'],
 
   // Nhóm 2
