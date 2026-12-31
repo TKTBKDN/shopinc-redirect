@@ -57,6 +57,20 @@ Object.entries(DOMAIN_GROUPS).forEach(([target, domains]) => {
   domains.forEach(domain => DOMAIN_MAP[domain] = target);
 });
 
+/**
+ * Tìm domain nguồn theo hostname, nhận cả mọi sub của nó.
+ * Vd: trendlnk24h.com, www.trendlnk24h.com, a.b.trendlnk24h.com -> 'trendlnk24h.com'
+ * Nếu khai báo riêng một sub trong DOMAIN_GROUPS thì sub đó được ưu tiên.
+ */
+function findSourceDomain(hostname) {
+  let host = hostname.toLowerCase().replace(/\.$/, '');
+  while (host.includes('.')) {
+    if (Object.hasOwn(DOMAIN_MAP, host)) return host;
+    host = host.slice(host.indexOf('.') + 1);
+  }
+  return null;
+}
+
 // Domain mặc định nếu không tìm thấy trong map
 const DEFAULT_REDIRECT = 'https://topnewsus.feji.io';
 
@@ -84,7 +98,8 @@ export default {
       return new Response(null, { status: 204 });
     }
 
-    const targetDomain = DOMAIN_MAP[url.hostname] || DEFAULT_REDIRECT;
+    const sourceDomain = findSourceDomain(url.hostname);
+    const targetDomain = sourceDomain ? DOMAIN_MAP[sourceDomain] : DEFAULT_REDIRECT;
     const userAgent = (request.headers.get('user-agent') || '').toLowerCase();
 
     // ===== FAST PATH: Người dùng thật -> Chuyển hướng 301 tức thì tại Edge (< 5ms, KHÔNG gọi bất kỳ API nào) =====
@@ -97,7 +112,8 @@ export default {
 
     // ===== FACEBOOK CRAWLER PATH: Chỉ phục vụ thẻ meta xem trước cho bot Facebook =====
     const targetUrl = `${targetDomain}${url.pathname}${url.search}`;
-    const cacheKey = `meta:${url.hostname}:${pathname}`;
+    // Các sub dùng chung cache với domain gốc vì cùng về một web đích
+    const cacheKey = `meta:${sourceDomain || url.hostname}:${pathname}`;
 
     // 1. Kiểm tra KV cache trước (siêu tốc < 5ms)
     if (env.META_CACHE) {
